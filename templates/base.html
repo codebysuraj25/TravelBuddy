@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>{% block title %}TravelBuddy Checklist Generator{% endblock %}</title>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark custom-navbar">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('home') }}">
+                <i class="fa-solid fa-plane-departure me-2"></i>TravelBuddy
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    {% if session.get('user_id') %}
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('route_optimizer') }}">Route & Transport</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('history') }}">History</a>
+                        </li>
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-outline-light btn-sm rounded-pill px-3" href="{{ url_for('logout') }}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('login') }}">Login</a>
+                        </li>
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-light text-primary btn-sm rounded-pill px-3 fw-semibold" href="{{ url_for('register') }}">Register</a>
+                        </li>
+                    {% endif %}
+                    <li class="nav-item ms-3 dropdown">
+                        <button class="btn btn-sm btn-outline-light rounded-pill dropdown-toggle" type="button" id="langToggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-language"></i> EN
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="langToggle" style="min-width: 120px;">
+                            <li><a class="dropdown-item" href="#" onclick="changeLanguage('en')">English</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="changeLanguage('hi')">हिंदी (Hindi)</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="changeLanguage('mr')">मराठी (Marathi)</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item ms-3">
+                        <button class="btn btn-sm btn-dark rounded-circle shadow-sm border border-secondary" id="darkModeToggle" title="Toggle Dark Mode">
+                            <i class="fa-solid fa-moon"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages Container -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Box -->
+    <main class="container py-4 flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 bg-light mt-auto custom-footer">
+        <div class="container text-muted">
+            <small>&copy; {{ now_year|default(2026) }} TravelBuddy Checklist Generator. All rights reserved.</small>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script>
+        // Inline Dark Mode Script to apply quickly
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const body = document.body;
+        
+        // Check Local Storage
+        if (localStorage.getItem('dark-mode') === 'enabled') {
+            body.classList.add('dark-mode');
+            if(darkModeToggle) {
+                const icon = darkModeToggle.querySelector('i');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+        }
+
+        if(darkModeToggle) {
+            const icon = darkModeToggle.querySelector('i');
+            darkModeToggle.addEventListener('click', () => {
+                body.classList.toggle('dark-mode');
+                if (body.classList.contains('dark-mode')) {
+                    localStorage.setItem('dark-mode', 'enabled');
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                } else {
+                    localStorage.setItem('dark-mode', 'disabled');
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                }
+            });
+        }
+    </script>
+    <!-- Floating AI Chatbot -->
+    <div id="chatWindow" class="card border-0 d-none fade-in" style="position: fixed; bottom: 100px; right: 30px; width: 340px; height: 420px; z-index: 1050; background: var(--card-bg); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: var(--glass-border); display: flex; flex-direction: column;">
+        <div class="card-header text-white d-flex justify-content-between align-items-center rounded-top" style="background: var(--primary-gradient) !important; border: none;">
+            <h6 class="m-0 fw-bold"><i class="fa-solid fa-robot me-2"></i>AI TravelBuddy</h6>
+            <button type="button" class="btn-close btn-close-white" style="font-size: 0.8rem;" onclick="toggleChat()"></button>
+        </div>
+        <div class="card-body overflow-auto" id="chatMessages" style="flex: 1; display: flex; flex-direction: column; gap: 12px; background: transparent;">
+            <div class="text-start">
+                <span class="badge bg-light text-dark text-wrap text-start p-3 shadow-sm" style="border-radius: 12px 12px 12px 0; font-weight: normal; font-size: 0.9rem;">
+                    Hi there! 👋 I'm your AI TravelBuddy. I can help answer questions about packing, history, maps, or local weather!
+                </span>
+            </div>
+        </div>
+        <div class="card-footer border-0 p-3" style="background: transparent;">
+            <form id="chatForm" class="d-flex" onsubmit="handleChat(event)">
+                <input type="text" id="chatInput" class="form-control rounded-pill me-2 shadow-sm" style="background: rgba(255,255,255,0.8) !important;" placeholder="Ask me anything..." required>
+                <button type="submit" class="btn shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; flex-shrink: 0; background: var(--primary-gradient); color: white; border: none;">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chat Toggle Button -->
+    <button id="chatToggle" class="btn shadow-lg" style="position: fixed; bottom: 30px; right: 30px; z-index: 1050; width: 65px; height: 65px; border-radius: 50%; background: var(--primary-gradient); border: none; color: white; transition: transform 0.3s;" onclick="toggleChat()">
+        <i class="fa-solid fa-robot fa-xl"></i>
+    </button>
+
+    <script>
+        function toggleChat() {
+            const cw = document.getElementById('chatWindow');
+            cw.classList.toggle('d-none');
+            if(!cw.classList.contains('d-none')) {
+                document.getElementById('chatInput').focus();
+            }
+        }
+
+        function appendMessage(msg, isUser) {
+            const container = document.getElementById('chatMessages');
+            const alignment = isUser ? 'text-end' : 'text-start';
+            const badgeColor = isUser ? 'bg-primary text-white' : 'bg-light text-dark';
+            const radius = isUser ? '12px 12px 0 12px' : '12px 12px 12px 0';
+            const customBg = isUser ? 'background: linear-gradient(135deg, #0dcaf0, #0056b3) !important;' : '';
+            
+            container.innerHTML += `
+                <div class="${alignment}">
+                    <span class="badge ${badgeColor} text-wrap text-start p-3 shadow-sm" style="border-radius: ${radius}; font-weight: normal; font-size: 0.9rem; max-width: 88%; ${customBg}">
+                         ${msg}
+                    </span>
+                </div>
+            `;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if(!msg) return;
+            
+            appendMessage(msg, true);
+            input.value = '';
+            
+            const container = document.getElementById('chatMessages');
+            const typingId = 'typing-' + Date.now();
+            container.innerHTML += `
+                <div class="text-start" id="${typingId}">
+                    <span class="badge bg-light text-dark p-3 shadow-sm" style="border-radius: 12px 12px 12px 0;">
+                        <i class="fa-solid fa-ellipsis fa-fade fs-5 text-muted"></i>
+                    </span>
+                </div>
+            `;
+            container.scrollTop = container.scrollHeight;
+            
+            fetch('/chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ message: msg })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById(typingId).remove();
+                appendMessage(data.reply, false);
+            })
+            .catch(err => {
+                document.getElementById(typingId).remove();
+                appendMessage('Oops! Connection lost. Try again later.', false);
+            });
+        }
+    </script>
+
+    <!-- Google Translate Script -->
+    <div id="google_translate_element" style="display:none;"></div>
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,hi,mr',
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+
+        function changeLanguage(langCode) {
+            document.cookie = `googtrans=/en/${langCode}; path=/`;
+            document.cookie = `googtrans=/en/${langCode}; domain=${window.location.hostname}; path=/`;
+            window.location.reload();
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            let currentLang = 'en';
+            const cookies = document.cookie.split(';');
+            for (let c of cookies) {
+                c = c.trim();
+                if (c.startsWith('googtrans=')) {
+                    if (c.includes('/hi')) currentLang = 'hi';
+                    else if (c.includes('/mr')) currentLang = 'mr';
+                }
+            }
+            const langBtn = document.getElementById('langToggle');
+            if (currentLang === 'hi') langBtn.innerHTML = '<i class="fa-solid fa-language"></i> HI';
+            else if (currentLang === 'mr') langBtn.innerHTML = '<i class="fa-solid fa-language"></i> MR';
+            else langBtn.innerHTML = '<i class="fa-solid fa-language"></i> EN';
+        });
+    </script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+CREATE DATABASE IF NOT EXISTS travelbuddy;
+USE travelbuddy;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    is_premium BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS trips (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    destination VARCHAR(100) NOT NULL,
+    duration INT NOT NULL,
+    trip_type VARCHAR(50) NOT NULL,
+    season VARCHAR(50) NOT NULL,
+    budget INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS checklists (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    trip_id INT NOT NULL,
+    item_name VARCHAR(150) NOT NULL,
+    is_checked BOOLEAN DEFAULT FALSE,
+    category VARCHAR(50) DEFAULT 'Essentials',
+    priority VARCHAR(20) DEFAULT 'Medium',
+    FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE CASCADE
+);

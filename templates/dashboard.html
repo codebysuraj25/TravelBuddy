@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - TravelBuddy{% endblock %}
+
+{% block content %}
+<div class="row fade-in">
+    <!-- Main Dashboard Section: New Trip Form -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                <h3 class="fw-bold m-0"><i class="fa-solid fa-plane-up text-primary me-2"></i>Plan a New Trip</h3>
+                <p class="text-muted small mt-2">Enter your details to generate a customized packing checklist.</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('generate_checklist') }}">
+                    <div class="row g-3">
+                        <div class="col-md-6 mb-3">
+                            <label for="destination" class="form-label fw-semibold">Destination</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fa-solid fa-location-dot"></i></span>
+                                <input type="text" class="form-control" id="destination" name="destination" placeholder="E.g. Paris" required>
+                            </div>
+                            <div id="weatherCardContainer" class="mt-2"></div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="duration" class="form-label fw-semibold">Duration (Days)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fa-solid fa-calendar-days"></i></span>
+                                <input type="number" class="form-control" id="duration" name="duration" min="1" placeholder="E.g. 7" required>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="trip_type" class="form-label fw-semibold">Trip Type</label>
+                            <select class="form-select" id="trip_type" name="trip_type" required>
+                                <option value="" selected disabled>Select Trip Type...</option>
+                                <option value="Leisure">Leisure / Vacation</option>
+                                <option value="Business">Business</option>
+                                <option value="Adventure">Adventure / Hiking</option>
+                                <option value="Family">Family Trip</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <label for="season" class="form-label fw-semibold">Season / Weather</label>
+                            <select class="form-select" id="season" name="season" required>
+                                <option value="" selected disabled>Select Season...</option>
+                                <option value="Summer">Summer / Hot</option>
+                                <option value="Winter">Winter / Cold</option>
+                                <option value="Spring_Fall">Spring / Fall (Mild)</option>
+                                <option value="Monsoon">Monsoon / Rainy</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-12 mb-4">
+                            <label for="budget" class="form-label fw-semibold">Budget (₹)</label>
+                            <select class="form-select" id="budget" name="budget" required>
+                                <option value="" selected disabled>Select Budget...</option>
+                                <option value="5000">₹5,000 Component</option>
+                                <option value="10000">₹10,000 Component</option>
+                                <option value="20000">₹20,000 Component</option>
+                                <option value="50000">₹50,000 Component</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm fade-in hover-effect">
+                        <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Generate My Checklist
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Section: Travel History Widget -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                <h4 class="fw-bold m-0"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Recent Trips</h4>
+            </div>
+            <div class="card-body p-4">
+                {% if trips %}
+                <ul class="list-group list-group-flush">
+                    {% for trip in trips[:5] %}
+                    <li class="list-group-item px-0 py-3 bg-transparent border-bottom">
+                        <div class="d-flex w-100 justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1 fw-bold">{{ trip.destination }}</h6>
+                                <small class="text-muted">
+                                    <i class="fa-solid fa-calendar-day me-1"></i>{{ trip.duration }} Days &bull; {{ trip.trip_type }}
+                                </small>
+                            </div>
+                            <a href="{{ url_for('view_checklist', trip_id=trip.id) }}" class="btn btn-sm btn-outline-primary rounded-pill">View</a>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('history') }}" class="btn btn-sm btn-link text-decoration-none fw-semibold">View All History <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="fa-solid fa-folder-open fs-1 mb-3 text-secondary"></i>
+                    <p>No trips planned yet.<br>Start by adding a new one!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+<script>
+    document.getElementById('destination').addEventListener('blur', function() {
+        const dest = this.value.trim();
+        const container = document.getElementById('weatherCardContainer');
+        if(dest) {
+            container.innerHTML = '<div class="text-muted small mt-2"><i class="fa-solid fa-spinner fa-spin me-1"></i> Detecting weather...</div>';
+            fetch(`https://wttr.in/${encodeURIComponent(dest)}?format=j1`)
+            .then(res => {
+                if(!res.ok) throw new Error("API error");
+                return res.json();
+            })
+            .then(data => {
+                const curr = data.current_condition[0];
+                const temp = parseInt(curr.temp_C);
+                const desc = curr.weatherDesc[0].value;
+                const humidity = curr.humidity;
+                
+                // Auto-suggest season dropdown based on live temp if not manually selected
+                const seasonSelect = document.getElementById('season');
+                if(!seasonSelect.value) {
+                     if(temp >= 25) seasonSelect.value = 'Summer';
+                     else if(temp <= 15) seasonSelect.value = 'Winter';
+                     else if(desc.toLowerCase().includes('rain')) seasonSelect.value = 'Monsoon';
+                     else seasonSelect.value = 'Spring_Fall';
+                }
+                
+                container.innerHTML = `
+                    <div class="card mt-2 border-0 shadow-sm fade-in" style="background: linear-gradient(135deg, #0dcaf0, #0056b3); color: white;">
+                        <div class="card-body p-2 px-3 d-flex justify-content-between align-items-center rounded-3">
+                            <div>
+                                <small class="fw-bold opacity-75 d-block" style="font-size:0.7rem; text-transform:uppercase;">Live Intelligence</small>
+                                <span class="fw-bold fs-5">${temp}°C</span> &bull; <small>${desc} &bull; ${humidity}% Hum</small>
+                            </div>
+                            <i class="fa-solid fa-cloud-sun fs-2 opacity-75"></i>
+                        </div>
+                    </div>
+                `;
+            }).catch(err => {
+                container.innerHTML = '';
+            });
+        } else {
+            container.innerHTML = '';
+        }
+    });
+</script>
+{% endblock %}

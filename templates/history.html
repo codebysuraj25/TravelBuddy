@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Travel History - TravelBuddy{% endblock %}
+
+{% block content %}
+<div class="row fade-in">
+    <div class="col-12 mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold m-0"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i>My Trips</h2>
+            <p class="text-muted mt-2">All your generated checklists and travel history.</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary shadow-sm rounded-pill"><i class="fa-solid fa-plus me-1"></i>New Trip</a>
+    </div>
+
+    <!-- History Cards -->
+    <div class="col-12">
+        {% if trips %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for trip in trips %}
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 rounded-4">
+                    <div class="card-body p-4 position-relative">
+                        <!-- Seasonal Badge -->
+                        {% if trip.season == 'Summer' %}
+                            <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-3 shadow-sm rounded-pill px-3 py-2"><i class="fa-solid fa-sun me-1"></i>Summer</span>
+                        {% elif trip.season == 'Winter' %}
+                            <span class="badge bg-info text-dark position-absolute top-0 end-0 m-3 shadow-sm rounded-pill px-3 py-2"><i class="fa-solid fa-snowflake me-1"></i>Winter</span>
+                        {% elif trip.season == 'Spring_Fall' %}
+                            <span class="badge bg-success text-white position-absolute top-0 end-0 m-3 shadow-sm rounded-pill px-3 py-2"><i class="fa-solid fa-leaf me-1"></i>Mild</span>
+                        {% elif trip.season == 'Monsoon' %}
+                            <span class="badge bg-primary text-white position-absolute top-0 end-0 m-3 shadow-sm rounded-pill px-3 py-2"><i class="fa-solid fa-cloud-showers-heavy me-1"></i>Rainy</span>
+                        {% endif %}
+                        
+                        <h4 class="card-title fw-bold mt-2"><i class="fa-solid fa-location-dot text-danger me-2"></i>{{ trip.destination }}</h4>
+                        
+                        <p class="card-text text-muted mb-2">
+                            <i class="fa-regular fa-clock me-1 text-secondary"></i> {{ trip.duration }} Days <br>
+                            <i class="fa-solid fa-suitcase-rolling me-1 text-secondary"></i> {{ trip.trip_type }}
+                        </p>
+                        <hr>
+                        <p class="card-text small text-muted">Created {{ trip.created_at.strftime('%Y-%m-%d %H:%M') if trip.created_at else 'N/A' }}</p>
+                        
+                        <div class="d-flex justify-content-between mt-auto pt-3">
+                            <a href="{{ url_for('view_checklist', trip_id=trip.id) }}" class="btn btn-primary rounded-pill px-4 shadow-sm w-100">Open Checklist</a>
+                            
+                            <!-- Delete form (optional) could be here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card bg-light border-0 py-5 rounded-4 text-center">
+            <div class="card-body">
+                <i class="fa-solid fa-plane-slash fs-1 text-muted mb-3"></i>
+                <h4 class="text-muted fw-bold">No travel history available</h4>
+                <p class="text-secondary mb-0">Your past trips will appear here.</p>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary mt-4 rounded-pill px-4">Plan a Trip</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

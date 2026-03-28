@@ -1,0 +1,181 @@
+:root {
+    --primary-gradient: linear-gradient(135deg, #0dcaf0, #0056b3);
+    --text-color: #2c3e50;
+    --card-bg: rgba(255, 255, 255, 0.55);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.4);
+    --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    --transition-speed: 0.4s;
+    --blur: blur(16px);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    color: var(--text-color);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    transition: color var(--transition-speed);
+    
+    /* Premium Animated Background */
+    background: linear-gradient(-45deg, #e0c3fc, #8ec5fc, #fbc2eb, #a18cd1);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.custom-navbar {
+    background: rgba(255, 255, 255, 0.2) !important;
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border-bottom: var(--glass-border);
+    box-shadow: none !important;
+}
+.custom-navbar .navbar-brand, .custom-navbar .nav-link {
+    color: #000 !important;
+    font-weight: 600;
+}
+.custom-navbar .navbar-toggler-icon {
+    filter: invert(1);
+}
+
+.custom-footer {
+    background: rgba(255, 255, 255, 0.15) !important;
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border-top: var(--glass-border);
+}
+
+/* Glassmorphism Cards */
+.card {
+    background: var(--card-bg) !important;
+    backdrop-filter: var(--blur) !important;
+    -webkit-backdrop-filter: var(--blur) !important;
+    border: var(--glass-border) !important;
+    box-shadow: var(--shadow) !important;
+    border-radius: 16px;
+    transition: transform var(--transition-speed) cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow var(--transition-speed);
+}
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(31,38,135,0.2) !important;
+}
+
+/* Custom Overrides for Internal Card Backgrounds */
+.card-header, .card-body > .bg-light, .card-body > .bg-white {
+    background: transparent !important;
+}
+
+/* Animations */
+.fade-in {
+    animation: fadeInUp 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+@keyframes fadeInUp {
+    0% { opacity: 0; transform: translateY(30px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Form Styles */
+.form-control, .form-select {
+    background: rgba(255, 255, 255, 0.5) !important;
+    border: var(--glass-border) !important;
+    backdrop-filter: blur(5px);
+    color: var(--text-color) !important;
+    font-weight: 500;
+}
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 0.25rem rgba(13, 202, 240, 0.25) !important;
+    background: rgba(255, 255, 255, 0.8) !important;
+}
+.input-group-text {
+    background: rgba(255, 255, 255, 0.4) !important;
+    border: var(--glass-border) !important;
+    color: var(--text-color) !important;
+}
+.list-group-item {
+    background: transparent !important;
+    border-color: rgba(0,0,0,0.05) !important;
+    color: var(--text-color) !important;
+}
+
+/* Buttons */
+.btn-primary {
+    background: var(--primary-gradient) !important;
+    border: none !important;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-primary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(13, 202, 240, 0.4) !important;
+}
+
+/* Dark Mode Tokens */
+body.dark-mode {
+    --text-color: #f8fafc;
+    --card-bg: rgba(15, 23, 42, 0.55);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+    --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    
+    background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364);
+    background-size: 400% 400%;
+}
+
+body.dark-mode .custom-navbar .navbar-brand, 
+body.dark-mode .custom-navbar .nav-link {
+    color: #fff !important;
+}
+body.dark-mode .custom-navbar .navbar-toggler-icon {
+    filter: invert(0);
+}
+
+body.dark-mode .form-control, body.dark-mode .form-select {
+    background: rgba(15, 23, 42, 0.5) !important;
+}
+body.dark-mode .form-control:focus, body.dark-mode .form-select:focus {
+    background: rgba(30, 41, 59, 0.8) !important;
+}
+body.dark-mode .input-group-text {
+    background: rgba(15, 23, 42, 0.4) !important;
+}
+body.dark-mode .list-group-item {
+    border-color: rgba(255,255,255,0.05) !important;
+}
+body.dark-mode .text-muted {
+    color: #cbd5e1 !important;
+}
+body.dark-mode .text-dark {
+    color: #f8fafc !important;
+}
+body.dark-mode hr {
+    border-color: rgba(255,255,255,0.1) !important;
+}
+
+/* Modal styling for dark mode + glassmorphism */
+.modal-content {
+    background: var(--card-bg) !important;
+    backdrop-filter: var(--blur) !important;
+    -webkit-backdrop-filter: var(--blur) !important;
+    border: var(--glass-border) !important;
+    color: var(--text-color) !important;
+}
+
+/* Google Translate Overrides */
+body {
+    top: 0 !important;
+}
+.skiptranslate iframe,
+.skiptranslate {
+    display: none !important;
+}
+#goog-gt-tt, .goog-te-balloon-frame {
+    display: none !important;
+}
+.goog-text-highlight {
+    background: none !important;
+    box-shadow: none !important;
+}

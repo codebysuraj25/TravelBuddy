@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Route & Transport Optimizer - TravelBuddy{% endblock %}
+
+{% block content %}
+<div class="row fade-in justify-content-center">
+    <div class="col-lg-10 mb-5">
+        <div class="card shadow-lg border-0 rounded-4" style="background: var(--card-bg); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: var(--glass-border);">
+            <div class="card-header border-0 pt-4 pb-0 px-4 bg-transparent d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="fw-bold m-0"><i class="fa-solid fa-route text-success me-2"></i>Route & Transport Optimizer</h3>
+                    <p class="text-muted small mt-2">Find the smartest paths and transportation options for your journey.</p>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('route_optimizer') }}" class="mb-5 p-4 rounded-4 shadow-sm" style="background: rgba(255, 255, 255, 0.4);">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-5 mb-3">
+                            <label for="source" class="form-label fw-semibold">Origin (City)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 text-success"><i class="fa-solid fa-location-arrow"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" style="background: white;" id="source" name="source" placeholder="E.g. Mumbai" value="{{ source }}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-2 mb-3 d-flex align-items-end justify-content-center">
+                            <div class="mb-2 text-success opacity-75">
+                                <i class="fa-solid fa-arrow-right-arrow-left fa-xl"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-5 mb-3">
+                            <label for="destination" class="form-label fw-semibold">Destination (City)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 text-primary"><i class="fa-solid fa-location-dot"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" style="background: white;" id="destination" name="destination" placeholder="E.g. Goa" value="{{ destination }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn w-100 py-3 rounded-pill fw-bold shadow-sm fade-in hover-effect mt-3 shadow-lg" style="background: linear-gradient(135deg, #198754, #20c997); color: white; border: none; font-size: 1.1rem; letter-spacing: 0.5px;">
+                        <i class="fa-solid fa-magnifying-glass-location me-2 fa-lg text-white"></i>Analyze Routes
+                    </button>
+                </form>
+
+                {% if routes %}
+                <div class="px-2 fade-in">
+                    <h5 class="fw-bold mb-4 border-bottom pb-2">Travel Intel: <span class="text-success">{{ source }}</span> <i class="fa-solid fa-arrow-right fa-sm mx-1 text-muted"></i> <span class="text-primary">{{ destination }}</span></h5>
+                    
+                    <div class="row g-4">
+                        {% for route in routes %}
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 shadow-sm rounded-4 hover-effect position-relative overflow-hidden" style="background: white; border-top: 4px solid var(--bs-{{ route.color }}) !important; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+                                <!-- Premium Glow -->
+                                <div class="position-absolute top-0 start-0 w-100 opacity-25" style="height: 15px; background: linear-gradient(180deg, var(--bs-{{ route.color }}), transparent);"></div>
+                                
+                                <div class="card-body text-center p-4">
+                                    <div class="mb-3 position-relative">
+                                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle shadow-sm" style="width: 70px; height: 70px; background: rgba(var(--bs-{{ route.color }}-rgb), 0.1); color: var(--bs-{{ route.color }}); border: 2px solid rgba(var(--bs-{{ route.color }}-rgb), 0.2);">
+                                            <i class="fa-solid {{ route.icon }} fa-2xl"></i>
+                                        </div>
+                                        {% if loop.index == 1 %}
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                                            Fastest
+                                            <span class="visually-hidden">Fastest option</span>
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                    <h5 class="fw-bold mb-1" style="color: var(--bs-{{ route.color }});">{{ route.type }}</h5>
+                                    <p class="small text-muted mb-3">{{ route.details }}</p>
+                                    
+                                    <div class="bg-light rounded-4 p-3 shadow-sm border border-white">
+                                        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                            <span class="small fw-semibold text-muted"><i class="fa-solid fa-stopwatch me-1 opacity-75"></i>Duration</span>
+                                            <span class="small fw-bold">{{ route.duration }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="small fw-semibold text-muted"><i class="fa-solid fa-money-bill-wave me-1 opacity-75"></i>Est. Cost</span>
+                                            <span class="small fw-bold text-success">{{ route.price }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent border-0 text-center pb-4 pt-0">
+                                    <a href="#" class="btn btn-outline-{{ route.color }} w-100 rounded-pill fw-bold shadow-sm hover-effect" onclick="alert('Proceeding with {{ route.type }} from {{ source }} to {{ destination }}. You can use this to generate a specific checklist.');">Select {{ route.type }}</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="alert mt-5 mb-0 rounded-4 shadow-sm border-0 fade-in" style="background: linear-gradient(135deg, rgba(13, 202, 240, 0.15), rgba(0, 86, 179, 0.1)); border-left: 5px solid #0dcaf0 !important;" role="alert">
+                    <div class="d-flex align-items-start">
+                        <div class="me-3 mt-1 p-2 bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                            <i class="fa-solid fa-lightbulb fa-xl text-info"></i>
+                        </div>
+                        <div>
+                            <h6 class="alert-heading fw-bold mb-1 text-dark">TravelBuddy Smart Intel</h6>
+                            <p class="mb-0 small text-muted">Estimated costs and durations are dynamic. Make sure to check live ticket availability and exact prices closer to your travel date. <i class="fa-solid fa-gem text-warning mx-1"></i> Premium users get direct booking links and dynamic price drops tracking!</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
