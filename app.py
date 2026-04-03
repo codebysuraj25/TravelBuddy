@@ -116,19 +116,29 @@ class ChecklistEngine:
     def get_base_items(self):
         # Quantity based logic
         self.add_item("Passport & ID", "Essentials", "High")
-        self.add_item("Wallet & Cards", "Essentials", "High")
+        self.add_item("Wallet & Cash/Cards", "Essentials", "High")
+        self.add_item("Travel Tickets & Itinerary", "Essentials", "High")
         self.add_item("Phone & Charger", "Electronics", "High")
+        self.add_item("Universal Adapter", "Electronics", "Medium")
+        self.add_item("House Keys", "Essentials", "High")
+        self.add_item("Medications & Prescriptions", "Essentials", "High")
+        
         self.add_item("Toothbrush & Paste", "Toiletries", "Medium")
+        self.add_item("Deodorant/Perfume", "Toiletries", "Medium")
         
         # Quantity
         self.add_item(f"{self.duration}x Underwear", "Clothing", "High")
         self.add_item(f"{self.duration}x Socks", "Clothing", "Medium")
+        self.add_item("Sleepwear / Pajamas", "Clothing", "Medium")
+        self.add_item("Comfortable Walking Shoes", "Clothing", "High")
         
         outfits = self.duration
         if self.duration > 7:
             outfits = (self.duration // 2) + 1 # Expecting laundry
             self.add_item("Laundry Bag", "Essentials", "Low")
+            
         self.add_item(f"{outfits}x Outfits/Tops", "Clothing", "High")
+        self.add_item(f"{outfits // 2 if outfits // 2 > 0 else 1}x Pants/Bottoms", "Clothing", "High")
         
     def get_trip_based_items(self):
         if self.trip_type == 'Business':
@@ -229,10 +239,7 @@ def generate_checklist():
     duration = request.form.get('duration')
     trip_type = request.form.get('trip_type')
     season = request.form.get('season')
-    try:
-        budget = int(request.form.get('budget', 0))
-    except ValueError:
-        budget = 0
+
     
     conn = get_db_connection()
     
@@ -242,9 +249,9 @@ def generate_checklist():
     try:
         with conn.cursor() as cursor:
             # Insert trip
-            cursor.execute('''INSERT INTO trips (user_id, destination, duration, trip_type, season, budget) 
-                              VALUES (%s, %s, %s, %s, %s, %s)''', 
-                           (user_id, destination, duration, trip_type, season, budget))
+            cursor.execute('''INSERT INTO trips (user_id, destination, duration, trip_type, season) 
+                              VALUES (%s, %s, %s, %s, %s)''', 
+                           (user_id, destination, duration, trip_type, season))
             trip_id = cursor.lastrowid
             
             # Insert checklist items with category and priority
@@ -399,12 +406,16 @@ def download_pdf(trip_id):
                     pdf.cell(200, 8, txt=item_text, ln=True)
                 pdf.ln(3)
                 
-            pdf_out = pdf.output(dest='S')
+            pdf_out = pdf.output()
+            # fpdf2 returns bytearray, older fpdf returns string. Normalize it:
             if isinstance(pdf_out, str):
                 pdf_out = pdf_out.encode('latin1', 'replace')
+            else:
+                pdf_out = bytes(pdf_out)
+                
             response = make_response(pdf_out)
             response.headers.set('Content-Type', 'application/pdf')
-            response.headers.set('Content-Disposition', f'attachment; filename="checklist_{trip["destination"]}.pdf"')
+            response.headers.set('Content-Disposition', f'attachment; filename="checklist_{trip.get("destination", "trip")}.pdf"')
             return response
     finally:
         conn.close()
@@ -452,6 +463,8 @@ def route_optimizer():
         
     return render_template('route_optimizer.html', routes=routes, source=source, destination=destination)
 
+
+
 @app.route('/chat', methods=['POST'])
 def chat():
     if 'user_id' not in session:
@@ -483,5 +496,7 @@ def chat():
          
     return jsonify({'reply': reply})
 
+
+
 if __name__ == '__main__':
-    app.run()
+    app.run(debug=True)

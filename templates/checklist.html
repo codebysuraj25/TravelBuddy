@@ -33,6 +33,17 @@
                     </div>
                 </div>
 
+                <!-- Progress Bar -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted small fw-semibold" id="progressText">0 / 0 Items Packed</span>
+                        <span class="text-primary small fw-bold" id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress shadow-sm" style="height: 10px; border-radius: 10px; background-color: #e9ecef;">
+                        <div class="progress-bar" id="checklistProgress" role="progressbar" style="width: 0%; background: linear-gradient(135deg, #0dcaf0, #0056b3); transition: width 0.4s ease, background 0.4s ease;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+
                 <!-- Checklist -->
                 <form id="checklistForm">
                     <div id="checklist-container">
@@ -68,44 +79,6 @@
             </div>
         </div>
         
-        {% if trip.budget and trip.budget > 0 %}
-        <!-- Expense Split Section -->
-        <div class="card shadow border-0 rounded-4 mt-4 overflow-hidden fade-in position-relative" style="animation-delay: 0.1s;">
-            <div class="card-header bg-white border-0 pt-4 pb-2 px-4">
-                <h5 class="fw-bold m-0"><i class="fa-solid fa-wallet text-success me-2"></i>Budget & Expenses</h5>
-            </div>
-            <div class="card-body p-4">
-                <div class="row align-items-center">
-                    <div class="col-md-6 mb-4 mb-md-0">
-                        <h3 class="fw-bold text-dark mb-4">Total: ₹{{ "{:,.0f}".format(trip.budget) }}</h3>
-                        <ul class="list-group list-group-flush">
-                            <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent border-bottom">
-                                <span><i class="fa-solid fa-bed text-primary me-2"></i>Stay (40%)</span>
-                                <span class="fw-semibold">₹{{ "{:,.0f}".format(trip.budget * 0.4) }}</span>
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent border-bottom">
-                                <span><i class="fa-solid fa-utensils text-warning me-2"></i>Food (30%)</span>
-                                <span class="fw-semibold">₹{{ "{:,.0f}".format(trip.budget * 0.3) }}</span>
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent border-bottom">
-                                <span><i class="fa-solid fa-train text-info me-2"></i>Travel (20%)</span>
-                                <span class="fw-semibold">₹{{ "{:,.0f}".format(trip.budget * 0.2) }}</span>
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent border-0">
-                                <span><i class="fa-solid fa-person-snowboarding text-danger me-2"></i>Activities (10%)</span>
-                                <span class="fw-semibold">₹{{ "{:,.0f}".format(trip.budget * 0.1) }}</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="col-md-6 d-flex justify-content-center">
-                        <div style="width: 100%; max-width: 250px;">
-                            <canvas id="expenseChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        {% endif %}
 
         <!-- Map and Nearby Section -->
         <div class="card shadow border-0 rounded-4 mt-4 overflow-hidden fade-in position-relative" style="animation-delay: 0.2s;">
@@ -137,6 +110,7 @@
             <div class="card-body p-4 text-white">
                 <h5 class="fw-bold mb-3"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Smart Trip Suite</h5>
                 <div class="d-flex flex-wrap gap-2">
+
                     <button class="btn btn-light rounded-pill px-3 shadow-sm d-flex align-items-center">
                         <i class="fa-solid fa-users me-2 text-primary"></i> Collaborate
                     </button>
@@ -207,6 +181,8 @@
             } else {
                 label.classList.remove('text-muted', 'text-decoration-line-through');
             }
+            
+            updateProgress();
 
             // AJAX request
             fetch(`/update_item/${itemId}`, {
@@ -237,51 +213,33 @@
               .then(data => {
                   if(data.success) {
                       listItem.remove();
+                      updateProgress();
                   }
               });
         });
     });
+
+    function updateProgress() {
+        const total = document.querySelectorAll('.item-checkbox').length;
+        const checked = document.querySelectorAll('.item-checkbox:checked').length;
+        const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
+        
+        document.getElementById('progressText').innerText = `${checked} / ${total} Items Packed`;
+        document.getElementById('progressPercent').innerText = `${pct}%`;
+        const bar = document.getElementById('checklistProgress');
+        bar.style.width = `${pct}%`;
+        bar.setAttribute('aria-valuenow', pct);
+        
+        if (pct === 100 && total > 0) {
+            bar.style.background = 'linear-gradient(135deg, #198754, #20c997)';
+        } else {
+            bar.style.background = 'linear-gradient(135deg, #0dcaf0, #0056b3)';
+        }
+    }
+    
+    // Call once on load
+    document.addEventListener('DOMContentLoaded', updateProgress);
 </script>
 
-{% if trip.budget and trip.budget > 0 %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const ctx = document.getElementById('expenseChart').getContext('2d');
-        const budgetStr = "{{ trip.budget }}";
-        const budget = parseInt(budgetStr) || 0;
-        const data = {
-            labels: ['Stay', 'Food', 'Travel', 'Activities'],
-            datasets: [{
-                data: [budget * 0.4, budget * 0.3, budget * 0.2, budget * 0.1],
-                backgroundColor: [
-                    '#0d6efd', // Primary
-                    '#ffc107', // Warning
-                    '#0dcaf0', // Info
-                    '#dc3545'  // Danger
-                ],
-                borderWidth: 0,
-                hoverOffset: 4
-            }]
-        };
-        
-        new Chart(ctx, {
-            type: 'doughnut',
-            data: data,
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            font: { family: 'Inter' }
-                        }
-                    }
-                },
-                cutout: '70%'
-            }
-        });
-    });
-</script>
-{% endif %}
+
 {% endblock %}

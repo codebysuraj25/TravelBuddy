@@ -34,6 +34,7 @@
                         <li class="nav-item">
                             <a class="nav-link" href="{{ url_for('route_optimizer') }}">Route & Transport</a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link" href="{{ url_for('history') }}">History</a>
                         </li>
@@ -50,7 +51,7 @@
                     {% endif %}
                     <li class="nav-item ms-3 dropdown">
                         <button class="btn btn-sm btn-outline-light rounded-pill dropdown-toggle" type="button" id="langToggle" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fa-solid fa-language"></i> EN
+                            <i class="fa-solid fa-language"></i> Language
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="langToggle" style="min-width: 120px;">
                             <li><a class="dropdown-item" href="#" onclick="changeLanguage('en')">English</a></li>
@@ -58,6 +59,7 @@
                             <li><a class="dropdown-item" href="#" onclick="changeLanguage('mr')">मराठी (Marathi)</a></li>
                         </ul>
                     </li>
+
 
                     <li class="nav-item ms-3">
                         <button class="btn btn-sm btn-dark rounded-circle shadow-sm border border-secondary" id="darkModeToggle" title="Toggle Dark Mode">
@@ -232,26 +234,23 @@
         }
 
         function changeLanguage(langCode) {
-            document.cookie = `googtrans=/en/${langCode}; path=/`;
-            document.cookie = `googtrans=/en/${langCode}; domain=${window.location.hostname}; path=/`;
-            window.location.reload();
-        }
-
-        document.addEventListener("DOMContentLoaded", function() {
-            let currentLang = 'en';
-            const cookies = document.cookie.split(';');
-            for (let c of cookies) {
-                c = c.trim();
-                if (c.startsWith('googtrans=')) {
-                    if (c.includes('/hi')) currentLang = 'hi';
-                    else if (c.includes('/mr')) currentLang = 'mr';
-                }
+            // Find the hidden Google translate select box
+            const selectElement = document.querySelector('.goog-te-combo');
+            if (selectElement) {
+                selectElement.value = langCode;
+                selectElement.dispatchEvent(new Event('change'));
+                
+                // Update button text
+                const langBtn = document.getElementById('langToggle');
+                if (langCode === 'hi') langBtn.innerHTML = '<i class="fa-solid fa-language"></i> HI';
+                else if (langCode === 'mr') langBtn.innerHTML = '<i class="fa-solid fa-language"></i> MR';
+                else langBtn.innerHTML = '<i class="fa-solid fa-language"></i> EN';
+            } else {
+                // Fallback: set cookie and reload
+                document.cookie = `googtrans=/en/${langCode}; path=/`;
+                window.location.reload();
             }
-            const langBtn = document.getElementById('langToggle');
-            if (currentLang === 'hi') langBtn.innerHTML = '<i class="fa-solid fa-language"></i> HI';
-            else if (currentLang === 'mr') langBtn.innerHTML = '<i class="fa-solid fa-language"></i> MR';
-            else langBtn.innerHTML = '<i class="fa-solid fa-language"></i> EN';
-        });
+        }
     </script>
     <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
